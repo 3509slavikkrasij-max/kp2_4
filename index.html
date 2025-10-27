@@ -1,50 +1,50 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Matrix Chat PWA</title>
+    <title>Matrix Chat</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/alpinejs" defer></script>
+    <script src="./login.js"></script>
+    <script src="./sidebar.js"></script>
+    <link rel="stylesheet" href="./style.css">
 </head>
-<body class="bg-gray-100 flex items-center justify-center min-h-screen">
-<div x-data="chatApp()" class="bg-white p-6 rounded shadow-md w-96 md:w-2/3 lg:w-1/2">
+<body class="bg-gray-100 flex items-center justify-center p-4">
 
-    <!-- Форма логіну -->
-    <template x-if="!accessToken">
-        <div>
-            <h2 class="text-xl font-bold mb-4">Логін</h2>
-            <input x-model="username" placeholder="Ім'я користувача" class="border p-2 w-full mb-2 rounded" />
-            <input x-model="password" type="password" placeholder="Пароль" class="border p-2 w-full mb-2 rounded" />
-            <button @click="login()" class="bg-blue-500 text-white p-2 w-full rounded">Увійти</button>
-            <p x-text="error" class="text-red-500 mt-2"></p>
-        </div>
-    </template>
+<div x-data="chatApp()" class="chat-container bg-white rounded-lg shadow-lg flex w-full max-w-5xl">
+    <!-- Контейнер для сайдбару -->
+    <div id="sidebar-container"></div>
 
-    <!-- Панель після логіну -->
-    <template x-if="accessToken">
-        <div class="flex flex-col h-[700px] p-4 overflow-auto">
-            <h1 class="text-xl font-bold mb-4 text-center">Ви успішно авторизувались</h1>
-
-            <!-- Інформація про користувача -->
-            <div class="mb-4 p-4 bg-gray-200 rounded text-sm break-words">
-                <span class="font-bold">Ваш Matrix ID:</span>
-                <span x-text="userId"></span>
-            </div>
-
-            <!-- Резюме -->
-            <div class="bg-gray-100 p-4 rounded shadow-inner">
-                <h2 class="text-lg font-semibold mb-2">Про мене</h2>
-                <p><span class="font-bold">Ім'я:</span> Красій Ярослав Андрійович</p>
-                <p><span class="font-bold">Роль:</span> Junior Frontend/Fullstack Developer</p>
-                <p><span class="font-bold">Навички:</span> HTML, CSS, JavaScript, TailwindCSS, Alpine.js, Python</p>
-                <p><span class="font-bold">Проєкти:</span> PWA чат, лабораторні завдання CCNA, робота з Matrix API</p>
-                <p><span class="font-bold">Контакт:</span> your.email@example.com</p>
-            </div>
-        </div>
-    </template>
-
+    <!-- Контейнер для основної області чату -->
+    <div class="chat-area p-4 flex flex-col">
+        <!-- Контейнер для логіну -->
+        <div id="login-container"></div>
+    </div>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Завантаження login.html
+        fetch('./login.html')
+            .then(res => res.text())
+            .then(html => {
+                document.getElementById('login-container').innerHTML = html;
+            })
+            .catch(e => console.error('Error loading login:', e));
+
+        // Завантаження sidebar.html
+        fetch('./sidebar.html')
+            .then(res => res.text())
+            .then(html => {
+                document.getElementById('sidebar-container').innerHTML = html;
+            })
+            .catch(e => console.error('Error loading sidebar:', e));
+    });
+</script>
+
+</body>
+</html>
+
 
 <script>
     function chatApp() {
@@ -53,20 +53,14 @@
             password: '',
             accessToken: '',
             userId: '',
+            roomId: '',
+            newRoomName: '',
+            newRoomId: '',
+            rooms: [],
             error: '',
-            login() {
-                // Тестовий локальний логін
-                if(this.username === '35-07 Ярослав Красій' && this.password === '1234') {
-                    this.accessToken = 'token123';
-                    this.userId = '@krasii_slavik123:matrix.org';
-                    this.error = '';
-                } else {
-                    // Локалізоване повідомлення про помилку українською
-                    this.error = 'Невірне ім’я користувача або пароль';
-                }
-            }
+            login,
+            createRoom,
+            fetchRoomsWithNames
         }
     }
 </script>
-</body>
-</html>
